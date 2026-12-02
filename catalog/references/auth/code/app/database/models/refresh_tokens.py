@@ -12,7 +12,7 @@ class RefreshTokenRow(SQLModel, table=True):
     """A row of `refresh_tokens`: the hash of a token and its session, never the token."""
 
     # SQLModel types `__tablename__` as a declared attribute; SQLAlchemy reads a plain string too.
-    __tablename__ = "refresh_tokens"  # pyrefly: ignore[bad-override]
+    __tablename__ = "refresh_tokens"
 
     token_hash: str = Field(primary_key=True, max_length=64)
     user_id: str = Field(max_length=255)
