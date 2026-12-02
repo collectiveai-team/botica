@@ -334,6 +334,7 @@ fn a_kind_of_error_of_pyrefly_holds_when_the_project_sets_it_as_high_or_the_pres
 fn true_sets_a_kind_of_pyrefly_to_its_default_severity_or_error_when_that_is_ignore() {
     let error = |kind: &str| format!("[tool.pyrefly.errors]\n{kind} = \"error\"\n");
     let warn = |kind: &str| format!("[tool.pyrefly.errors]\n{kind} = \"warn\"\n");
+    let hint = |kind: &str| format!("[tool.pyrefly.errors]\n{kind} = \"hint\"\n");
     // missing-attribute-patch-target defaults to warn, explicit-any to ignore, unused-coroutine
     // to error, and pyrefly 1.4.0 has no kind named some-future-kind.
     for (fragment, pyproject, weakened_it) in [
@@ -348,6 +349,9 @@ fn true_sets_a_kind_of_pyrefly_to_its_default_severity_or_error_when_that_is_ign
             false,
         ),
         (error("reveal-type"), "reveal-type = true", true),
+        (warn("unreachable"), "unreachable = true", true),
+        (hint("unused-import"), "unused-import = false", true),
+        (hint("unused-import"), "unused-import = true", false),
         (error("explicit-any"), "explicit-any = true", false),
         (error("unused-coroutine"), "unused-coroutine = true", false),
         (error("some-future-kind"), "some-future-kind = true", false),
