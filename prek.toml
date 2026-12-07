@@ -1,7 +1,7 @@
 # MARK: uv-lock
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0.13.9"
+rev = "0.13.10"
 hooks = [{ id = "uv-lock", priority = 0 }]
 
 # MARK: pre-commit-hooks
@@ -162,7 +162,7 @@ priority = 2
 # the rules are wrong on purpose.
 [[repos]]
 repo = "https://github.com/agent-sh/agnix"
-rev = "v0.61.0"
+rev = "v0.62.1"
 hooks = [{ id = "agnix", args = [], priority = 2, exclude = "^catalog/rules/.*/fixtures/" }]
 
 # MARK: botica
