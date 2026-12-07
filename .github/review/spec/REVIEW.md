@@ -48,7 +48,7 @@ covered:
 - The job `validate PR title` of `conventional-commits.yml`: the title of the pull request.
 
 <!-- botica:covered -->
-- job "rule-contract" in ".github/workflows/ci.yml": blake3 5807aef3687b0be0325c6e262dcfc0cf7f17076d8cd4ab161f57f37fd205fda4
+- job "rule-contract" in ".github/workflows/ci.yml": blake3 01c063b72ba749c9244114923fd92f6338c805ebe61a90767944cbc8cfad5db9
 - job "validate" in ".github/workflows/conventional-commits.yml": blake3 fcb9188c2b372eb99fcf74bdef25129802d1a8a53ace08f1b22fde9fd9d5032e
 <!-- /botica:covered -->
 
