@@ -88,7 +88,7 @@ covered:
 - hook "botica" in "prek.toml": blake3 e2c13106dfb731cc84ba191feafbbfdbacd65de24e3f0a84ad3c97aa34162b5c
 - hook "botica-project" in "prek.toml": blake3 e2c13106dfb731cc84ba191feafbbfdbacd65de24e3f0a84ad3c97aa34162b5c
 - job "abide" in ".github/workflows/abide.yml": blake3 6d81f84d07502edbfc2764d968f3dd9c2c836bf555f149298ad5087ee4464b96
-- job "test" in ".github/workflows/ci.yml": blake3 01c063b72ba749c9244114923fd92f6338c805ebe61a90767944cbc8cfad5db9
+- job "test" in ".github/workflows/ci.yml": blake3 d760c00e5f35d4464541005177413a0d132b9f11858b8480c220650310db4206
 <!-- /botica:covered -->
 
 ## Evidence
