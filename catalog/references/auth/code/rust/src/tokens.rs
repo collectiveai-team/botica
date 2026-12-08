@@ -34,11 +34,8 @@ pub fn issue_access_token(
         iat: now,
         exp: now + settings.access_token_ttl_seconds,
     };
-    encode(
-        &Header::new(ALGORITHM),
-        &claims,
-        &EncodingKey::from_secret(&settings.signing_key),
-    )
+    let key = EncodingKey::from_secret(&settings.signing_key)?;
+    encode(&Header::new(ALGORITHM), &claims, &key)
 }
 
 /// Return the user of an access token of the service, after checking its algorithm, signature,
@@ -48,11 +45,8 @@ pub fn verify_access_token(token: &str, settings: &Settings) -> Result<String, I
     validation.set_issuer(&[&settings.issuer]);
     validation.set_audience(&[&settings.audience]);
     validation.set_required_spec_claims(&["exp", "iat", "sub", "iss", "aud"]);
-    decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(&settings.signing_key),
-        &validation,
-    )
-    .map(|data| data.claims.sub)
-    .map_err(|_| InvalidToken)
+    let key = DecodingKey::from_secret(&settings.signing_key).map_err(|_| InvalidToken)?;
+    decode::<Claims>(token, &key, &validation)
+        .map(|data| data.claims.sub)
+        .map_err(|_| InvalidToken)
 }
