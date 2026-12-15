@@ -85,10 +85,10 @@ covered:
   findings of each rule on its fixtures against its `expected.json`.
 
 <!-- botica:covered -->
-- hook "botica" in "prek.toml": blake3 e2c13106dfb731cc84ba191feafbbfdbacd65de24e3f0a84ad3c97aa34162b5c
-- hook "botica-project" in "prek.toml": blake3 e2c13106dfb731cc84ba191feafbbfdbacd65de24e3f0a84ad3c97aa34162b5c
+- hook "botica" in "prek.toml": blake3 6a80a3908d41bef965cd0effa2521e84da841804ba96b69067eb0c3cafa453ad
+- hook "botica-project" in "prek.toml": blake3 6a80a3908d41bef965cd0effa2521e84da841804ba96b69067eb0c3cafa453ad
 - job "abide" in ".github/workflows/abide.yml": blake3 6d81f84d07502edbfc2764d968f3dd9c2c836bf555f149298ad5087ee4464b96
-- job "test" in ".github/workflows/ci.yml": blake3 1356091504a7904c686fb3200ce81fa173f0297d87cf14c1a2133625a72a2f95
+- job "test" in ".github/workflows/ci.yml": blake3 e4f519a2dd5343df473d7c2ac9322949cb4979dd38afd5135a8b180d8ef8495f
 <!-- /botica:covered -->
 
 ## Evidence

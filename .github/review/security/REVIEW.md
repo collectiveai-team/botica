@@ -93,9 +93,9 @@ covered:
   `pyproject.toml`.
 
 <!-- botica:covered -->
-- job "test" in ".github/workflows/ci.yml": blake3 1356091504a7904c686fb3200ce81fa173f0297d87cf14c1a2133625a72a2f95
+- job "test" in ".github/workflows/ci.yml": blake3 e4f519a2dd5343df473d7c2ac9322949cb4979dd38afd5135a8b180d8ef8495f
 - job "osv-scanner-pr" in ".github/workflows/osv-scanner.yml": blake3 2cc1b0d375aaaa21d35b394f1d73801414e4298db73afd1e50c42196c03fec11
-- job "zizmor" in ".github/workflows/zizmor.yml": blake3 9c956e9be6ed7300b26305e26a9730f28794b13486b0095bbbbf8490f815ab7e
+- job "zizmor" in ".github/workflows/zizmor.yml": blake3 d19a88353ced99fe243d990f9531577445b9b1e871918875557881a00a70b110
 <!-- /botica:covered -->
 
 ## Evidence
