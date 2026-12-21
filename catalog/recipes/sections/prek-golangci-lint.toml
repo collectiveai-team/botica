@@ -8,7 +8,7 @@
 # builds the module.
 [[repos]]
 repo = "https://github.com/golangci/golangci-lint"
-rev = "v2.15.0"
+rev = "v2.16.0"
 
 [[repos.hooks]]
 id = "golangci-lint-config-verify"
