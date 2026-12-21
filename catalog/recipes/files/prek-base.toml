@@ -1,7 +1,7 @@
 # MARK: uv-lock
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0.13.13"
+rev = "0.13.15"
 hooks = [{ id = "uv-lock", priority = 0 }]
 
 # MARK: pre-commit-hooks
@@ -120,7 +120,7 @@ priority = 2
 # https://github.com/hadolint/hadolint/issues/884
 [[repos]]
 repo = "https://github.com/AleksaC/hadolint-py"
-rev = "v2.15.1"
+rev = "v2.16.1"
 hooks = [{ id = "hadolint", args = ["--failure-threshold=warning", "--ignore=DL3008"], priority = 2 }]
 
 # MARK: docker-compose-config
