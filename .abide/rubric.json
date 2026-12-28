@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "compiledAt": "2026-11-20T05:28:55Z",
-  "compiledBy": "botica 0.21.1",
+  "compiledAt": "2026-12-28T05:58:30Z",
+  "compiledBy": "botica 0.23.1",
   "manual": true,
   "sources": [
     {
@@ -532,8 +532,10 @@
       },
       "scope": [
         "AGENTS.md",
+        "CONTRIBUTING.md",
         "GLOSSARY.md",
         "README.md",
+        "SECURITY.md",
         ".github/pull_request_template.md",
         ".github/ISSUE_TEMPLATE/**",
         ".github/PULL_REQUEST_TEMPLATE/**",
@@ -1113,8 +1115,11 @@
       },
       "scope": [
         "AGENTS.md",
+        "CODE_OF_CONDUCT.md",
+        "CONTRIBUTING.md",
         "GLOSSARY.md",
         "README.md",
+        "SECURITY.md",
         ".github/pull_request_template.md",
         ".github/ISSUE_TEMPLATE/**",
         ".github/PULL_REQUEST_TEMPLATE/**",
