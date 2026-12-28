@@ -43,6 +43,10 @@ impl std::error::Error for Transient {}
 
 const ATTEMPTS: u32 = 3;
 
+/// Three attempts and the pauses between them take 750 seconds, under the 15 minutes that a role
+/// job of `review.yml` has.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(240);
+
 /// Posts once, then repeats the same request after a transient failure, at most `ATTEMPTS` times.
 pub(super) fn post(url: &str, key: &str, body: &Value) -> Result<Value> {
     retry(ATTEMPTS, |attempt| {
@@ -76,7 +80,7 @@ fn post_once(url: &str, key: &str, body: &Value) -> Result<Value> {
         "model credential is unavailable or invalid"
     );
     let config = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(90)))
+        .timeout_global(Some(REQUEST_TIMEOUT))
         .max_redirects(0)
         .build();
     let agent: ureq::Agent = config.into();
