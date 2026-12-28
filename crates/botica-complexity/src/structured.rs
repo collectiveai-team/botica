@@ -212,3 +212,20 @@ pub(crate) fn text_of(node: Option<SyntaxNode<'_>>) -> String {
     node.map(|node| node.text().into_owned())
         .unwrap_or_default()
 }
+
+/// The operator of a binary expression, when it is one of `logical`.
+pub(crate) fn binary_operator(node: &SyntaxNode<'_>, logical: &[&str]) -> Option<String> {
+    if node.kind() != "binary_expression" {
+        return None;
+    }
+    let operator = text_of(node.field("operator"));
+    logical.contains(&operator.as_str()).then_some(operator)
+}
+
+/// What a call expression calls.
+pub(crate) fn callee<'r>(node: &SyntaxNode<'r>) -> Option<SyntaxNode<'r>> {
+    if node.kind() != "call_expression" {
+        return None;
+    }
+    node.field("function")
+}

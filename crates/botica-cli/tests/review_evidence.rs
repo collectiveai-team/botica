@@ -26,6 +26,22 @@ fn git(dir: &Path, args: &[&str]) {
     );
 }
 
+/// `botica lint` over the role results of `dir`.
+fn lint_reviewed(dir: &Path) -> std::process::Output {
+    common::command(
+        dir,
+        &[
+            "lint",
+            "--reviewed",
+            ".tmp/results",
+            "--diff",
+            "main",
+            "--review-context",
+            ".tmp/context.json",
+        ],
+    )
+}
+
 fn fixture(name: &str) -> (PathBuf, Value) {
     configured_fixture(name, "[review]\nroles=['spec','refute']\n")
 }
@@ -150,35 +166,13 @@ fn missing_and_stale_role_results_fail_the_public_gate() {
             .unwrap();
     report["inputs"]["head"] = json!("f".repeat(40));
     common::write(&dir, ".tmp/results/spec.json", &report.to_string());
-    let output = common::command(
-        &dir,
-        &[
-            "lint",
-            "--reviewed",
-            ".tmp/results",
-            "--diff",
-            "main",
-            "--review-context",
-            ".tmp/context.json",
-        ],
-    );
+    let output = lint_reviewed(&dir);
     assert_eq!(output.status.code(), Some(2));
     assert!(common::stderr(&output).contains("stale review"));
     report["inputs"] = plan["inputs"].clone();
     report["verdict"] = json!("INCONCLUSIVE");
     common::write(&dir, ".tmp/results/spec.json", &report.to_string());
-    let output = common::command(
-        &dir,
-        &[
-            "lint",
-            "--reviewed",
-            ".tmp/results",
-            "--diff",
-            "main",
-            "--review-context",
-            ".tmp/context.json",
-        ],
-    );
+    let output = lint_reviewed(&dir);
     assert_eq!(output.status.code(), Some(2));
     let validated: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(validated["verdict"], "INCONCLUSIVE");
@@ -339,8 +333,9 @@ esac
         std::fs::Permissions::from_mode(0o755),
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_botica"))
-        .args([
+    let output = common::with_fake_gh(
+        &dir,
+        &[
             "review",
             "feedback",
             "--handoff",
@@ -349,19 +344,10 @@ esac
             "owner/repo",
             "--github-pr",
             "42",
-        ])
-        .current_dir(&dir)
-        .env("FAKE_GH_ROOT", &dir)
-        .env(
-            "PATH",
-            format!(
-                "{}:{}",
-                dir.join(".tmp/bin").display(),
-                std::env::var("PATH").unwrap_or_default()
-            ),
-        )
-        .output()
-        .unwrap();
+        ],
+    )
+    .output()
+    .unwrap();
     assert!(output.status.success(), "{}", common::stderr(&output));
     let response: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(response["reviews"].as_array().unwrap().len(), 1);
@@ -377,8 +363,9 @@ esac
     assert_eq!(recorded["head"], plan["inputs"]["head"]);
     assert_eq!(recorded["mode"], "feedback");
 
-    let observation = Command::new(env!("CARGO_BIN_EXE_botica"))
-        .args([
+    let observation = common::with_fake_gh(
+        &dir,
+        &[
             "review",
             "feedback",
             "--head",
@@ -387,19 +374,10 @@ esac
             "owner/repo",
             "--github-pr",
             "42",
-        ])
-        .current_dir(&dir)
-        .env("FAKE_GH_ROOT", &dir)
-        .env(
-            "PATH",
-            format!(
-                "{}:{}",
-                dir.join(".tmp/bin").display(),
-                std::env::var("PATH").unwrap_or_default()
-            ),
-        )
-        .output()
-        .unwrap();
+        ],
+    )
+    .output()
+    .unwrap();
     assert!(
         observation.status.success(),
         "{}",

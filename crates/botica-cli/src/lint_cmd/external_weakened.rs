@@ -2,12 +2,12 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
-use botica_catalog::Kind;
 use botica_config::Resolution;
 use botica_core::external_config::{weakened, Requirement};
 use botica_core::external_weakened::{check, EXTERNAL_CONFIG_WEAKENED};
 use botica_core::{walk, Findings, Severity};
 
+use super::external::active_external;
 use super::project_files;
 use crate::project;
 
@@ -22,18 +22,7 @@ pub fn findings(resolution: &Arc<Resolution>, root: &Path, prefix: Option<&str>)
     else {
         return Findings::default();
     };
-    let active: Vec<_> = resolution
-        .entries()
-        .iter()
-        .filter(|entry| entry.active)
-        .filter(|entry| {
-            entry
-                .rule
-                .implementations
-                .iter()
-                .any(|implementation| implementation.kind == Kind::External)
-        })
-        .collect();
+    let active = active_external(resolution);
     if active.is_empty() {
         return Findings::default();
     }

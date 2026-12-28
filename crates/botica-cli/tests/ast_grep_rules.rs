@@ -3,8 +3,8 @@
 
 mod common;
 
-use common::{command, project_in, stderr, stdout, write};
-use std::path::{Path, PathBuf};
+use common::{command, project_in, reported, stderr, stdout, write};
+use std::path::PathBuf;
 
 const PRINTS: &str = "print(\"hi\")\n";
 
@@ -13,17 +13,6 @@ fn project(name: &str, config: &str) -> PathBuf {
     let dir = std::fs::canonicalize(dir).expect("the project exists");
     write(&dir, "app.py", PRINTS);
     dir
-}
-
-/// The ids of the rules that reported, in the order of the output.
-fn reported(dir: &Path, args: &[&str]) -> Vec<String> {
-    let mut all = vec!["lint", "."];
-    all.extend(args);
-    stdout(&command(dir, &all))
-        .lines()
-        .filter_map(|line| line.split_once('[')?.1.split_once(']'))
-        .map(|(rule, _)| rule.to_owned())
-        .collect()
 }
 
 #[test]

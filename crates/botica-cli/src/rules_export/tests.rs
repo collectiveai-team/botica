@@ -8,14 +8,9 @@ fn file(path: &str, text: &str) -> SourceFile {
     }
 }
 
-#[test]
-fn a_pipe_in_a_summary_does_not_split_the_cell_of_the_index() {
-    let rule = "id = \"log-no-print\"\ncode = \"BTLOG001\"\nsummary = \"a | b\"\n\
-                status = \"stable\"\nscope = \"file\"\nneeds = \"syntax\"\n\
-                run-on = [\"cli\"]\ndefault-enabled = true\ndefault-severity = \"error\"\n\n\
-                [[implementations]]\nkind = \"ast-grep\"\nlanguages = [\"python\"]\n\
-                file = \"python.yml\"\n";
-    let catalog = Catalog::from_files(&[
+/// A catalog whose only rule is `log-no-print`, with `rule` as its `rule.toml`.
+fn catalog_with(rule: &str) -> Catalog {
+    Catalog::from_files(&[
         file(
             "logging/family.toml",
             "code = \"LOG\"\ndescription = \"d\"\n",
@@ -24,7 +19,17 @@ fn a_pipe_in_a_summary_does_not_split_the_cell_of_the_index() {
         file("logging/log-no-print/README.md", "## Directive\n\nd\n\n## Why\n\nw\n\n## Do\n\ndo\n\n## Don\'t\n\ndont\n\n## Suppression\n\ns\n"),
         file("logging/log-no-print/python.yml", "id: log-no-print\n"),
     ])
-    .expect("the catalog loads");
+    .expect("the catalog loads")
+}
+
+#[test]
+fn a_pipe_in_a_summary_does_not_split_the_cell_of_the_index() {
+    let rule = "id = \"log-no-print\"\ncode = \"BTLOG001\"\nsummary = \"a | b\"\n\
+                status = \"stable\"\nscope = \"file\"\nneeds = \"syntax\"\n\
+                run-on = [\"cli\"]\ndefault-enabled = true\ndefault-severity = \"error\"\n\n\
+                [[implementations]]\nkind = \"ast-grep\"\nlanguages = [\"python\"]\n\
+                file = \"python.yml\"\n";
+    let catalog = catalog_with(rule);
 
     let pages = render(&catalog);
 
@@ -39,16 +44,7 @@ fn the_row_of_a_rule_has_its_tags_under_its_summary_and_its_standard_in_a_cell()
                 run-on = [\"cli\"]\ndefault-enabled = true\ndefault-severity = \"error\"\n\n\
                 [[implementations]]\nkind = \"ast-grep\"\nlanguages = [\"python\"]\n\
                 file = \"python.yml\"\n";
-    let catalog = Catalog::from_files(&[
-        file(
-            "logging/family.toml",
-            "code = \"LOG\"\ndescription = \"d\"\n",
-        ),
-        file("logging/log-no-print/rule.toml", rule),
-        file("logging/log-no-print/README.md", "## Directive\n\nd\n\n## Why\n\nw\n\n## Do\n\ndo\n\n## Don\'t\n\ndont\n\n## Suppression\n\ns\n"),
-        file("logging/log-no-print/python.yml", "id: log-no-print\n"),
-    ])
-    .expect("the catalog loads");
+    let catalog = catalog_with(rule);
 
     let pages = render(&catalog);
 

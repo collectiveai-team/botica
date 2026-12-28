@@ -49,6 +49,41 @@ pub fn lines(count: usize) -> String {
     "x = 1\n".repeat(count)
 }
 
+/// A project whose `utils.py` breaks `no-utils` and whose `big.py` breaks `file-size-guard`.
+pub fn project_with_two_findings(group: &str, name: &str, config: Option<&str>) -> PathBuf {
+    let dir = project_in(group, name, config);
+    write(&dir, "utils.py", "x = 1\n");
+    write(&dir, "big.py", &lines(800));
+    dir
+}
+
+/// `botica` in `dir`, with the `gh` of `.tmp/bin` before the one of the `PATH`.
+pub fn with_fake_gh(dir: &Path, args: &[&str]) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_botica"));
+    command
+        .args(args)
+        .current_dir(dir)
+        .env("FAKE_GH_ROOT", dir)
+        .env(
+            "PATH",
+            format!(
+                "{}:{}",
+                dir.join(".tmp/bin").display(),
+                std::env::var("PATH").unwrap_or_default()
+            ),
+        );
+    command
+}
+
+/// Which of the two rules that [`project_with_two_findings`] breaks reported.
+pub fn rules_found(output: &Output) -> Vec<&'static str> {
+    let text = stdout(output);
+    ["no-utils", "file-size-guard"]
+        .into_iter()
+        .filter(|rule| text.contains(&format!("[{rule}]")))
+        .collect()
+}
+
 pub fn botica(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_botica"))
         .arg("lint")
@@ -66,6 +101,17 @@ pub fn command(dir: &Path, args: &[&str]) -> Output {
         .current_dir(dir)
         .output()
         .expect("run botica")
+}
+
+/// The ids of the rules that reported, in the order of the output.
+pub fn reported(dir: &Path, args: &[&str]) -> Vec<String> {
+    let mut all = vec!["lint", "."];
+    all.extend(args);
+    stdout(&command(dir, &all))
+        .lines()
+        .filter_map(|line| line.split_once('[')?.1.split_once(']'))
+        .map(|(rule, _)| rule.to_owned())
+        .collect()
 }
 
 /// A shell script `ext.sh` that speaks the extension protocol and answers every `lint/files` with

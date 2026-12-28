@@ -1,22 +1,11 @@
 mod common;
 
-use common::{botica, command, lines, project_in, stdout, write};
+use common::{botica, command, project_with_two_findings, rules_found, stdout, write};
 use std::path::PathBuf;
 
 /// A project whose `utils.py` breaks `no-utils` and whose `big.py` breaks `file-size-guard`.
 fn project(name: &str, config: Option<&str>) -> PathBuf {
-    let dir = project_in("selection", name, config);
-    write(&dir, "utils.py", "x = 1\n");
-    write(&dir, "big.py", &lines(800));
-    dir
-}
-
-fn rules_found(output: &std::process::Output) -> Vec<&'static str> {
-    let text = stdout(output);
-    ["no-utils", "file-size-guard"]
-        .into_iter()
-        .filter(|rule| text.contains(&format!("[{rule}]")))
-        .collect()
+    project_with_two_findings("selection", name, config)
 }
 
 #[test]

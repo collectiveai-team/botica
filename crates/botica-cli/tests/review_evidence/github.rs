@@ -25,8 +25,9 @@ fn a_deferred_stack_member_cannot_reuse_earlier_passing_evidence_for_eligibility
         std::fs::Permissions::from_mode(0o755),
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_botica"))
-        .args([
+    let output = common::with_fake_gh(
+        &dir,
+        &[
             "review",
             "classify",
             "--diff",
@@ -41,20 +42,11 @@ fn a_deferred_stack_member_cannot_reuse_earlier_passing_evidence_for_eligibility
             "owner/repo",
             "--github-pr",
             "42",
-        ])
-        .current_dir(&dir)
-        .env("FAKE_GH_ROOT", &dir)
-        .env(
-            "PATH",
-            format!(
-                "{}:{}",
-                dir.join(".tmp/bin").display(),
-                std::env::var("PATH").unwrap_or_default()
-            ),
-        )
-        .env_remove("TYPESAFE_AI_API_KEY")
-        .output()
-        .unwrap();
+        ],
+    )
+    .env_remove("TYPESAFE_AI_API_KEY")
+    .output()
+    .unwrap();
     assert!(output.status.success(), "{}", common::stderr(&output));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["checks"]["producer_verified"], false);
@@ -229,8 +221,9 @@ esac
             ".tmp/statuses.json",
             &json!({"statuses":[{"context":"external-test","state":legacy}]}).to_string(),
         );
-        let output = Command::new(env!("CARGO_BIN_EXE_botica"))
-            .args([
+        let output = common::with_fake_gh(
+            &dir,
+            &[
                 "review",
                 "classify",
                 "--diff",
@@ -245,20 +238,11 @@ esac
                 "owner/repo",
                 "--github-pr",
                 "42",
-            ])
-            .current_dir(&dir)
-            .env("FAKE_GH_ROOT", &dir)
-            .env(
-                "PATH",
-                format!(
-                    "{}:{}",
-                    dir.join(".tmp/bin").display(),
-                    std::env::var("PATH").unwrap_or_default()
-                ),
-            )
-            .env_remove("TYPESAFE_AI_API_KEY")
-            .output()
-            .unwrap();
+            ],
+        )
+        .env_remove("TYPESAFE_AI_API_KEY")
+        .output()
+        .unwrap();
         assert!(output.status.success(), "{}", common::stderr(&output));
         let report: Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(report["checks"]["producer_verified"], true, "{report}");

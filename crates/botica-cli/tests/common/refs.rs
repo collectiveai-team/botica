@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
+use super::extension::add_family;
 use super::{command, project_in, stderr, stdout, write};
 
 /// The configuration that lets a topic of the project replace the built-in `structured-logging`.
@@ -73,13 +74,8 @@ pub const RULE_README: &str =
 
 /// A catalog of the project, `acme`, whose rule `acme/no-eval` cites `references`.
 pub fn acme_rule(dir: &Path, references: &str) {
+    add_family(dir);
     let root = ".botica/rules/acme";
-    write(dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
-    write(
-        dir,
-        &format!("{root}/structure/family.toml"),
-        "code = \"STRUC\"\ndescription = \"d\"\n",
-    );
     let rule = format!("{root}/structure/no-eval");
     write(
         dir,

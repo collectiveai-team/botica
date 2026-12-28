@@ -4,41 +4,24 @@
 mod common;
 
 use common::history::{
-    dir, finding, report, section, write_downloaded, write_local, RunSpec, HASH,
+    ci_run, dir, finding, hook_run, joined, joined_pair, section, write_downloaded, write_local,
+    RunSpec, HASH,
 };
-use common::stdout;
-use std::path::Path;
 
 const COMMIT_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const COMMIT_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-
-/// The report of `dir` with the CI runs that were downloaded into `dir/downloads`.
-fn joined(dir: &Path) -> String {
-    let downloads = dir.join("downloads");
-    stdout(&report(
-        dir,
-        &["--from", downloads.to_str().expect("UTF-8")],
-    ))
-}
 
 /// A hook run of mode `staged` on `topic`, then a CI run of mode `diff`, that hold the findings
 /// whose fingerprints are `hook` and `ci`.
 fn hook_then_ci(name: &str, hook: &[u64], ci: &[u64]) -> String {
     let dir = dir(name);
-    let hook_run = RunSpec::new(1, "hook", "staged")
-        .ago(7200)
-        .commit(COMMIT_A)
-        .rule("no-utils", 0, Some(HASH));
+    let hook_run = hook_run(7200).commit(COMMIT_A);
     let findings: Vec<_> = hook
         .iter()
         .map(|print| finding(1, "no-utils", *print))
         .collect();
     write_local(&dir, &[hook_run], &findings);
-    let ci_run = RunSpec::new(2, "ci", "diff")
-        .ago(3600)
-        .commit(COMMIT_B)
-        .head(COMMIT_B)
-        .rule("no-utils", 0, Some(HASH));
+    let ci_run = ci_run(2, 3600).commit(COMMIT_B).head(COMMIT_B);
     let findings: Vec<_> = ci
         .iter()
         .map(|print| finding(2, "no-utils", *print))
@@ -80,26 +63,11 @@ fn a_finding_of_a_ci_run_that_no_hook_run_before_it_held_reached_ci() {
 #[test]
 fn a_hook_run_that_the_ci_run_does_not_follow_pairs_with_nothing() {
     let dir = dir("hook-after");
-    write_local(
+    let text = joined_pair(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(60)
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
-        &[finding(1, "no-utils", 1)],
+        hook_run(60).commit(COMMIT_A),
+        ci_run(2, 3600).head(COMMIT_B),
     );
-    write_downloaded(
-        &dir.join("downloads"),
-        "100",
-        true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
-        &[],
-    );
-
-    let text = joined(&dir);
 
     assert!(
         section(&text, "Caught before the commit")
@@ -111,26 +79,11 @@ fn a_hook_run_that_the_ci_run_does_not_follow_pairs_with_nothing() {
 #[test]
 fn a_ci_run_of_the_head_that_the_hook_checked_is_not_paired_with_it() {
     let dir = dir("same-head");
-    write_local(
+    let text = joined_pair(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(7200)
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
-        &[finding(1, "no-utils", 1)],
+        hook_run(7200).commit(COMMIT_A),
+        ci_run(2, 3600).head(COMMIT_A),
     );
-    write_downloaded(
-        &dir.join("downloads"),
-        "100",
-        true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .head(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
-        &[],
-    );
-
-    let text = joined(&dir);
 
     assert!(
         section(&text, "Caught before the commit").contains("none has a CI run"),
@@ -141,28 +94,11 @@ fn a_ci_run_of_the_head_that_the_hook_checked_is_not_paired_with_it() {
 #[test]
 fn runs_of_two_branches_are_not_paired() {
     let dir = dir("branches");
-    write_local(
+    let text = joined_pair(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(7200)
-            .branch(Some("one"))
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
-        &[finding(1, "no-utils", 1)],
+        hook_run(7200).branch(Some("one")).commit(COMMIT_A),
+        ci_run(2, 3600).branch(Some("two")).head(COMMIT_B),
     );
-    write_downloaded(
-        &dir.join("downloads"),
-        "100",
-        true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .branch(Some("two"))
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
-        &[],
-    );
-
-    let text = joined(&dir);
 
     assert!(
         section(&text, "Caught before the commit").contains("none has a CI run"),
@@ -177,26 +113,11 @@ fn runs_of_two_branches_are_not_paired() {
 #[test]
 fn a_run_with_no_branch_is_not_paired() {
     let dir = dir("no-branch");
-    write_local(
+    let text = joined_pair(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(7200)
-            .branch(None)
-            .rule("no-utils", 0, Some(HASH))],
-        &[finding(1, "no-utils", 1)],
+        hook_run(7200).branch(None),
+        ci_run(2, 3600).branch(None),
     );
-    write_downloaded(
-        &dir.join("downloads"),
-        "100",
-        true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .branch(None)
-            .rule("no-utils", 0, Some(HASH))],
-        &[],
-    );
-
-    let text = joined(&dir);
 
     assert!(
         section(&text, "Caught before the commit").contains("No hook run of mode `staged`"),
@@ -223,10 +144,7 @@ fn a_hook_run_of_mode_paths_feeds_neither_paired_reading() {
         &dir.join("downloads"),
         "100",
         true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
+        &[ci_run(2, 3600).head(COMMIT_B)],
         &[finding(2, "no-utils", 1)],
     );
 
@@ -250,14 +168,8 @@ fn a_hook_run_that_came_with_a_downloaded_artifact_is_not_a_hook_run() {
         "100",
         true,
         &[
-            RunSpec::new(1, "hook", "staged")
-                .ago(7200)
-                .commit(COMMIT_A)
-                .rule("no-utils", 0, Some(HASH)),
-            RunSpec::new(2, "ci", "diff")
-                .ago(3600)
-                .head(COMMIT_B)
-                .rule("no-utils", 0, Some(HASH)),
+            hook_run(7200).commit(COMMIT_A),
+            ci_run(2, 3600).head(COMMIT_B),
         ],
         &[finding(2, "no-utils", 1)],
     );
@@ -275,20 +187,14 @@ fn a_run_of_ci_from_a_source_that_is_not_trusted_still_feeds_the_paired_readings
     let dir = dir("untrusted-pair");
     write_local(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(7200)
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
+        &[hook_run(7200).commit(COMMIT_A)],
         &[finding(1, "no-utils", 1)],
     );
     write_downloaded(
         &dir.join("downloads"),
         "100",
         false,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
+        &[ci_run(2, 3600).head(COMMIT_B)],
         &[],
     );
 
@@ -305,10 +211,7 @@ fn the_earliest_ci_run_after_the_hook_run_is_the_one_that_pairs() {
     let dir = dir("earliest");
     write_local(
         &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(9000)
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
+        &[hook_run(9000).commit(COMMIT_A)],
         &[finding(1, "no-utils", 1)],
     );
     let downloads = dir.join("downloads");
@@ -316,20 +219,14 @@ fn the_earliest_ci_run_after_the_hook_run_is_the_one_that_pairs() {
         &downloads,
         "100",
         true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(7200)
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
+        &[ci_run(2, 7200).head(COMMIT_B)],
         &[],
     );
     write_downloaded(
         &downloads,
         "101",
         true,
-        &[RunSpec::new(3, "ci", "diff")
-            .ago(3600)
-            .head("cccccccccccccccccccccccccccccccccccccccc")
-            .rule("no-utils", 0, Some(HASH))],
+        &[ci_run(3, 3600).head("cccccccccccccccccccccccccccccccccccccccc")],
         &[finding(3, "no-utils", 1)],
     );
 
