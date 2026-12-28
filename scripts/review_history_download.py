@@ -156,26 +156,25 @@ def _pages(endpoint: str, key: str):
     raise ValueError("GitHub history pagination exceeded its bound; report is incomplete")
 
 
-def _ancestor(sha: str) -> bool:
-    result = subprocess.run(
-        [
-            "git",
-            "--no-replace-objects",
-            "-c",
-            "core.hooksPath=/dev/null",
-            "merge-base",
-            "--is-ancestor",
-            sha,
-            "HEAD",
-        ],
+def _git_status(*arguments: str) -> int:
+    return subprocess.run(
+        ["git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", *arguments],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
         timeout=90,
-    )
-    if result.returncode not in {0, 1}:
-        raise ValueError("Cannot verify history artifact ancestry")
-    return result.returncode == 0
+    ).returncode
+
+
+def _ancestor(sha: str) -> bool:
+    """Tell whether HEAD contains `sha`; the clone must have the full history of HEAD."""
+    status = _git_status("merge-base", "--is-ancestor", sha, "HEAD")
+    if status in {0, 1}:
+        return status == 0
+    # `cat-file -e` exits 1 when the object is absent, as after a force push or a deleted branch.
+    if _git_status("cat-file", "-e", sha) == 1:
+        return False
+    raise ValueError(f"Cannot verify history artifact ancestry of {sha}")
 
 
 def _expected_artifacts(repo: str, run_id: int, workflow: str) -> set[str]:

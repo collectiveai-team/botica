@@ -117,6 +117,23 @@ def test_ignored_label_event_does_not_require_a_role_history_artifact(tmp_path: 
     assert summary["accounted_bytes"] == 0
 
 
+def test_run_of_a_commit_missing_from_the_clone_is_left_out(tmp_path: Path):
+    summary = run_download(tmp_path, "review.yml", ["review-evidence"], git=MISSING_COMMIT)
+    assert summary["status"] == "complete"
+    assert summary["missing_runs"] == []
+    assert summary["accounted_bytes"] == 0
+
+
+def test_git_failure_on_a_present_commit_stops_the_download(tmp_path: Path):
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        run_download(tmp_path, "review.yml", ["review-evidence"], git=BROKEN_ANCESTRY)
+    assert "Cannot verify history artifact ancestry" in failure.value.stderr
+
+
+MISSING_COMMIT = '#!/bin/sh\ncase "$*" in *cat-file*) exit 1 ;; *) exit 128 ;; esac\n'
+BROKEN_ANCESTRY = '#!/bin/sh\ncase "$*" in *cat-file*) exit 0 ;; *) exit 128 ;; esac\n'
+
+
 def run_download(
     root: Path,
     workflow: str,
@@ -125,6 +142,7 @@ def run_download(
     history: bool = True,
     skipped_shadow: bool = False,
     skipped_role: bool = False,
+    git: str = "#!/bin/sh\nexit 0\n",
 ):
     answers = root / "answers"
     answers.mkdir()
@@ -177,7 +195,7 @@ def run_download(
         '#!/bin/sh\nendpoint=${2%%\\?*}\nkey=$(printf "%s" "$endpoint" | tr / _)\n'
         'cat "$ANSWERS/$key"\n',
     )
-    (binary / "git").write_text("#!/bin/sh\nexit 0\n")
+    (binary / "git").write_text(git)
     for path in binary.iterdir():
         path.chmod(0o755)
     result = (
