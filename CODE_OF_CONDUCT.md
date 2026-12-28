@@ -1,3 +1,5 @@
+<!-- botica: ignore-file[plain-writing] -- the text is the one of the Contributor Covenant 3.0 -->
+
 # Contributor Covenant 3.0 Code of Conduct
 
 ## Our Pledge

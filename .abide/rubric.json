@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "compiledAt": "2026-12-28T05:23:46Z",
+  "compiledAt": "2026-12-28T05:58:30Z",
   "compiledBy": "botica 0.23.1",
   "manual": true,
   "sources": [
@@ -532,7 +532,6 @@
       },
       "scope": [
         "AGENTS.md",
-        "CODE_OF_CONDUCT.md",
         "CONTRIBUTING.md",
         "GLOSSARY.md",
         "README.md",
