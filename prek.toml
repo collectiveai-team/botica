@@ -133,13 +133,12 @@ priority = 2
 # their `README.md` and the metadata of their `rule.toml`, which has no way to include another file.
 # A topic is served alone too, so `auth` carries three files of the code of `database` unchanged.
 # botica writes `.abide/rubric.json`, and an SVG of `assets/` has a light and a dark variant.
-# The version is exact, so that a release of jscpd does not move the percentage of `main`.
 # The gate is the duplicated-lines percentage, set just above the baseline of the repository; do not
 # add `--exit-code`, which fails on any clone.
 [[repos.hooks]]
 id = "jscpd"
 name = "jscpd (copy-paste duplication)"
-entry = "npx --yes jscpd@5.4.4 . --threshold 1.7 --ignore \"catalog/rules/**/fixtures/**,catalog/recipes/files/**,catalog/recipes/sections/**,catalog/rules/**/tsx.yml,catalog/rules/**/javascript.yml,skills/review/*/references/output.md,skills/review/*/SKILL.md,catalog/rules/**/README.md,catalog/rules/**/rule.toml,catalog/references/auth/code/app/database/migrations/env.py,catalog/references/auth/code/app/database/services/migrations.py,catalog/references/auth/code/app/database/settings.py,.abide/rubric.json,**/assets/*.svg\""
+entry = "npx --yes jscpd@5 . --threshold 1.7 --ignore \"catalog/rules/**/fixtures/**,catalog/recipes/files/**,catalog/recipes/sections/**,catalog/rules/**/tsx.yml,catalog/rules/**/javascript.yml,skills/review/*/references/output.md,skills/review/*/SKILL.md,catalog/rules/**/README.md,catalog/rules/**/rule.toml,catalog/references/auth/code/app/database/migrations/env.py,catalog/references/auth/code/app/database/services/migrations.py,catalog/references/auth/code/app/database/settings.py,.abide/rubric.json,**/assets/*.svg\""
 language = "system"
 pass_filenames = false
 priority = 2
