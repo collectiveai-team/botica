@@ -79,7 +79,7 @@ covered:
   nothing in this repository.
 
 <!-- botica:covered -->
-- hook "botica-project" in "prek.toml": blake3 1a88a6916ac04cd33b457c3f30f9c6311f5ad7382ca663a084e937c0f7d4c301
+- hook "botica-project" in "prek.toml": blake3 c751b559c47e2fad6566464dcd9841cc0407fbce7dce9c13b2ec4b17e384fc6c
 - job "abide" in ".github/workflows/abide.yml": blake3 6d81f84d07502edbfc2764d968f3dd9c2c836bf555f149298ad5087ee4464b96
 <!-- /botica:covered -->
 

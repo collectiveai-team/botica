@@ -96,9 +96,9 @@ The contracts of botica, each with the programs and the people that consume it:
   the base, so a change of meaning that updates its test is still reviewed here.
 
 <!-- botica:covered -->
-- job "griffe" in ".github/workflows/api-compat-python.yml": blake3 4dff38451a000f31d79b5e4aa2146c42ffe5171e83e5f9cdbc905935ea485e28
-- job "test" in ".github/workflows/ci.yml": blake3 e4f519a2dd5343df473d7c2ac9322949cb4979dd38afd5135a8b180d8ef8495f
-- job "test" in ".github/workflows/tests.yml": blake3 63002b4fb04fb672d8f285e77163a2e438596de0c755ec2248412b17e52df85e
+- job "griffe" in ".github/workflows/api-compat-python.yml": blake3 64047c3b4e547ca959b671086378964432d815ba57a6eb040674ebdbfd8089f8
+- job "test" in ".github/workflows/ci.yml": blake3 0a2c74e6250a973f1d0a06ba466cd4dfafb55ec16f6f67df46aa35dbb5e161c2
+- job "test" in ".github/workflows/tests.yml": blake3 fff5f772d87d13c048a12c0e8a5267ade2ae09edc8032c36c0aab51c901eee75
 <!-- /botica:covered -->
 
 ## Evidence
