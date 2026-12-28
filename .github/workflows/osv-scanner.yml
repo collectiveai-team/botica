@@ -55,6 +55,7 @@ jobs:
     with:
       scan-args: |-
         --lockfile=uv.lock
+        --lockfile=Cargo.lock
 
   osv-scanner-pr:
     name: osv-scanner (new in this PR)
@@ -67,3 +68,4 @@ jobs:
     with:
       scan-args: |-
         --lockfile=uv.lock
+        --lockfile=Cargo.lock
