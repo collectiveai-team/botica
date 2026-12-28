@@ -63,7 +63,7 @@ references = [
   "fastapi==0.165.0",
   "httpx==0.29.0",
   "hypothesis==6.170.5",
-  "prefect==3.9.6",
+  "prefect==3.9.8",
   "pydantic==2.14.4",
   "pydantic-ai-slim==2.58.0",
   "pydantic-settings==2.16.1",
