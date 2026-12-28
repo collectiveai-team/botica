@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "compiledAt": "2026-12-28T05:58:30Z",
-  "compiledBy": "botica 0.23.1",
+  "compiledAt": "2026-12-28T13:35:07Z",
+  "compiledBy": "botica 0.23.2",
   "manual": true,
   "sources": [
     {
@@ -675,6 +675,7 @@
       },
       "scope": [
         "Cargo.toml",
+        "osv-scanner.toml",
         "prek.toml",
         "pyproject.toml",
         ".cargo/**",

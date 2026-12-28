@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0449"
+ignoreUntil = 2027-03-28
+reason = "unsafe-libyaml is unmaintained and has no fixed version. It comes in through ast-grep-config, which depends on serde_yaml."
