@@ -70,7 +70,7 @@ The hot paths of botica, with the sizes that matter:
   `asyncio-no-get-event-loop` on Python.
 
 <!-- botica:covered -->
-- hook "botica" in "prek.toml": blake3 6a80a3908d41bef965cd0effa2521e84da841804ba96b69067eb0c3cafa453ad
+- hook "botica" in "prek.toml": blake3 44251f939d2c64b3428f52aaf390c730137a319c9c35cde820bd9aa310439a42
 <!-- /botica:covered -->
 
 ## Evidence

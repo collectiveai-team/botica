@@ -1,22 +1,13 @@
 mod common;
 
-use common::{botica, command, lines, project_in, stderr, stdout, write};
+use common::{
+    botica, command, lines, project_with_two_findings, rules_found, stderr, stdout, write,
+};
 use std::path::PathBuf;
 
 /// `utils.py` breaks `no-utils`; `big.py` breaks `file-size-guard`.
 fn project(name: &str, config: Option<&str>) -> PathBuf {
-    let dir = project_in("inline-config", name, config);
-    write(&dir, "utils.py", "x = 1\n");
-    write(&dir, "big.py", &lines(800));
-    dir
-}
-
-fn rules_found(output: &std::process::Output) -> Vec<&'static str> {
-    let text = stdout(output);
-    ["no-utils", "file-size-guard"]
-        .into_iter()
-        .filter(|rule| text.contains(&format!("[{rule}]")))
-        .collect()
+    project_with_two_findings("inline-config", name, config)
 }
 
 #[test]

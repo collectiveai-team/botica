@@ -4,22 +4,12 @@
 mod common;
 
 use common::history::{
-    dir, finding, report, section, write_downloaded, write_local, RunSpec, HASH, OTHER_HASH,
+    ci_run, dir, finding, hook_run, joined, section, write_downloaded, write_local, RunSpec, HASH,
+    OTHER_HASH,
 };
-use common::stdout;
-use std::path::Path;
 
 const COMMIT_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const COMMIT_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-
-/// The report of `dir` with the CI runs that were downloaded into `dir/downloads`.
-fn joined(dir: &Path) -> String {
-    let downloads = dir.join("downloads");
-    stdout(&report(
-        dir,
-        &["--from", downloads.to_str().expect("UTF-8")],
-    ))
-}
 
 #[test]
 fn a_rule_with_no_hash_is_not_comparable_and_the_report_says_so() {
@@ -63,14 +53,7 @@ fn a_rule_with_no_hash_is_not_comparable_and_the_report_says_so() {
 #[test]
 fn a_rule_whose_hash_changed_between_the_runs_is_not_comparable() {
     let dir = dir("changed-hash");
-    write_local(
-        &dir,
-        &[RunSpec::new(1, "hook", "staged")
-            .ago(7200)
-            .commit(COMMIT_A)
-            .rule("no-utils", 0, Some(HASH))],
-        &[],
-    );
+    write_local(&dir, &[hook_run(7200).commit(COMMIT_A)], &[]);
     write_downloaded(
         &dir.join("downloads"),
         "100",
@@ -111,10 +94,7 @@ fn a_rule_that_ran_in_only_one_of_the_two_runs_takes_part_in_neither_reading() {
         &dir.join("downloads"),
         "100",
         true,
-        &[RunSpec::new(2, "ci", "diff")
-            .ago(3600)
-            .head(COMMIT_B)
-            .rule("no-utils", 0, Some(HASH))],
+        &[ci_run(2, 3600).head(COMMIT_B)],
         &[finding(2, "no-utils", 9)],
     );
 

@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use super::extension::add_family;
 use super::write;
 
 pub const README: &str =
@@ -10,13 +11,8 @@ pub const README: &str =
 
 /// `acme/no-eval`, code `ACMESTRUC001`, in preview and off by default, in `dir`.
 pub fn lay_out(dir: &Path) {
+    add_family(dir);
     let root = ".botica/rules/acme";
-    write(dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
-    write(
-        dir,
-        &format!("{root}/structure/family.toml"),
-        "code = \"STRUC\"\ndescription = \"d\"\n",
-    );
     let rule = format!("{root}/structure/no-eval");
     write(
         dir,

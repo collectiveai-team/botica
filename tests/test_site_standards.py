@@ -6,18 +6,14 @@ the copy of the standards go in, the copy of the standards that results comes ou
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-_SPEC = importlib.util.spec_from_file_location(
-    "site_standards", Path(__file__).resolve().parents[1] / "scripts" / "site_standards.py"
-)
-assert _SPEC is not None
-assert _SPEC.loader is not None
-ss = importlib.util.module_from_spec(_SPEC)
-sys.modules["site_standards"] = ss
-_SPEC.loader.exec_module(ss)
+from script_loader import load_script
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+ss = load_script("site_standards")
 
 
 def add_rule(docs: Path, family: str, slug: str, code: str, standard: str | None) -> None:

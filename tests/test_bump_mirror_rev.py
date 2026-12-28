@@ -6,22 +6,14 @@ in, the files it changed and their text come out (CES-65).
 
 from __future__ import annotations
 
-import importlib.util
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
+from script_loader import load_script
 
 ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "bump_mirror_rev", ROOT / "scripts" / "bump_mirror_rev.py"
-)
-assert _SPEC is not None
-assert _SPEC.loader is not None
-bmr = importlib.util.module_from_spec(_SPEC)
-sys.modules["bump_mirror_rev"] = bmr
-_SPEC.loader.exec_module(bmr)
+bmr = load_script("bump_mirror_rev")
 
 OTHER_HOOK = '[[repos]]\nrepo = "https://github.com/astral-sh/ruff-pre-commit"\nrev = "v0.15.22"\n'
 

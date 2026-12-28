@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{command, project_in, stderr, stdout, write};
+use common::extension::add_family;
+use common::{command, project_in, reported, stderr, stdout, write};
 use std::path::{Path, PathBuf};
 
 const README: &str =
@@ -24,13 +25,8 @@ fn yaml(pattern: &str) -> String {
 }
 
 fn lay_out_acme(dir: &Path) {
+    add_family(dir);
     let root = ".botica/rules/acme";
-    write(dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
-    write(
-        dir,
-        &format!("{root}/structure/family.toml"),
-        "code = \"STRUC\"\ndescription = \"d\"\n",
-    );
     let rule = format!("{root}/structure/no-eval");
     write(dir, &format!("{rule}/rule.toml"), &rule_toml(""));
     write(dir, &format!("{rule}/README.md"), README);
@@ -48,17 +44,6 @@ fn project(name: &str, config: &str) -> PathBuf {
     lay_out_acme(&dir);
     write(&dir, "app.py", "eval(\"1\")\n");
     dir
-}
-
-/// The ids of the rules that reported, in the order of the output.
-fn reported(dir: &Path, args: &[&str]) -> Vec<String> {
-    let mut all = vec!["lint", "."];
-    all.extend(args);
-    stdout(&command(dir, &all))
-        .lines()
-        .filter_map(|line| line.split_once('[')?.1.split_once(']'))
-        .map(|(rule, _)| rule.to_owned())
-        .collect()
 }
 
 #[test]

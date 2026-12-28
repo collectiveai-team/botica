@@ -3,14 +3,12 @@
 
 mod common;
 
+use common::extension::sdk_project;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use common::{project_in, stderr, stdout, write};
-
-const README: &str =
-    "## Directive\n\nd\n\n## Why\n\nw\n\n## Do\n\ndo\n\n## Don't\n\ndont\n\n## Suppression\n\ns\n";
+use common::{stderr, stdout, write};
 
 /// A rule written with the SDK: it flags each `x` of a line that starts with `x`. It names
 /// `botica[sdk]` with no version, so `botica lint` adds the version of botica.
@@ -61,27 +59,7 @@ fn talk(script: &Path, requests: &[&str]) -> Vec<String> {
 }
 
 fn lay_out(name: &str) -> PathBuf {
-    let dir = project_in("python-sdk", name, Some(""));
-    let dir = std::fs::canonicalize(dir).expect("the project exists");
-    let root = ".botica/rules/acme";
-    write(&dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
-    write(
-        &dir,
-        &format!("{root}/structure/family.toml"),
-        "code = \"STRUC\"\ndescription = \"d\"\n",
-    );
-    let rule = format!("{root}/structure/no-leading-x");
-    write(
-        &dir,
-        &format!("{rule}/rule.toml"),
-        "id = \"acme/no-leading-x\"\ncode = \"ACMESTRUC001\"\nsummary = \"s\"\nstatus = \"stable\"\n\
-         scope = \"file\"\nneeds = \"syntax\"\nrun-on = [\"cli\"]\ndefault-enabled = true\n\
-         default-severity = \"error\"\n\n[[implementations]]\nkind = \"extension\"\n\
-         runtime = \"python\"\nlanguages = [\"python\"]\nfile = \"no-leading-x.py\"\n",
-    );
-    write(&dir, &format!("{rule}/README.md"), README);
-    write(&dir, &format!("{rule}/no-leading-x.py"), SCRIPT);
-    dir
+    sdk_project("python-sdk", name, "python", "no-leading-x.py", SCRIPT)
 }
 
 #[test]

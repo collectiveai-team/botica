@@ -2,11 +2,27 @@ use std::path::Path;
 use std::sync::Arc;
 
 use botica_catalog::Kind;
-use botica_config::Resolution;
+use botica_config::{Entry, Resolution};
 use botica_core::external_config::{check, Requirement, EXTERNAL_CONFIG};
 use botica_core::{walk, Diagnostic, Severity};
 
 use crate::project;
+
+/// The active rules that another tool enforces.
+pub(super) fn active_external(resolution: &Resolution) -> Vec<&Entry> {
+    resolution
+        .entries()
+        .iter()
+        .filter(|entry| entry.active)
+        .filter(|entry| {
+            entry
+                .rule
+                .implementations
+                .iter()
+                .any(|implementation| implementation.kind == Kind::External)
+        })
+        .collect()
+}
 
 /// What `external-config` finds, once for the whole project: the files at the root of the project
 /// that lack the configuration of an active external rule whose tool the project uses, shown from
@@ -22,18 +38,7 @@ pub fn findings(
     else {
         return Vec::new();
     };
-    let active: Vec<_> = resolution
-        .entries()
-        .iter()
-        .filter(|entry| entry.active)
-        .filter(|entry| {
-            entry
-                .rule
-                .implementations
-                .iter()
-                .any(|implementation| implementation.kind == Kind::External)
-        })
-        .collect();
+    let active = active_external(resolution);
     if active.is_empty() {
         return Vec::new();
     }

@@ -2,7 +2,7 @@
 
 use ast_grep_language::{LanguageExt, SupportLang};
 
-use crate::structured::{self, text_of, Grammar, Role, SyntaxNode, Unit};
+use crate::structured::{self, binary_operator, callee, text_of, Grammar, Role, SyntaxNode, Unit};
 use crate::Function;
 
 struct Rust;
@@ -40,11 +40,7 @@ impl Grammar for Rust {
     }
 
     fn logical_operator(&self, node: &SyntaxNode<'_>) -> Option<String> {
-        if node.kind() != "binary_expression" {
-            return None;
-        }
-        let operator = text_of(node.field("operator"));
-        matches!(operator.as_str(), "&&" | "||").then_some(operator)
+        binary_operator(node, &["&&", "||"])
     }
 
     fn is_if(&self, node: &SyntaxNode<'_>) -> bool {
@@ -52,10 +48,7 @@ impl Grammar for Rust {
     }
 
     fn calls(&self, node: &SyntaxNode<'_>, unit: &Unit<'_>) -> bool {
-        if node.kind() != "call_expression" {
-            return false;
-        }
-        let Some(callee) = node.field("function") else {
+        let Some(callee) = callee(node) else {
             return false;
         };
         match &*callee.kind() {

@@ -5,26 +5,9 @@ mod common;
 
 use std::path::{Path, PathBuf};
 
-use common::extension::{add_rule, folder, implementation, rule_toml, README};
+use common::extension::{add_python_rule, add_rule, folder};
 use common::external_rule::{complexity_rule, SELECTS_COMPLEXITY};
-use common::{command, stderr, stdout, write};
-
-/// Adds `acme/py-rule`, whose Python script is `check.py`.
-fn add_python_rule(dir: &Path) {
-    let root = folder("py-rule");
-    write(
-        dir,
-        &format!("{root}/rule.toml"),
-        &rule_toml(
-            "py-rule",
-            "ACMESTRUC002",
-            "",
-            &implementation("python", "\"python\"", "file = \"check.py\""),
-        ),
-    );
-    write(dir, &format!("{root}/README.md"), README);
-    write(dir, &format!("{root}/check.py"), "");
-}
+use common::{command, stderr, stdout};
 
 fn run(dir: &Path, args: &[&str]) -> String {
     let output = command(dir, args);

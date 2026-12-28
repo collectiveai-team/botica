@@ -93,13 +93,7 @@ pub fn add_rule_with(
 pub fn project(name: &str, config: &str) -> PathBuf {
     let dir = project_in("extension-rules", name, Some(config));
     let dir = std::fs::canonicalize(dir).expect("the project exists");
-    let root = ".botica/rules/acme";
-    write(&dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
-    write(
-        &dir,
-        &format!("{root}/structure/family.toml"),
-        "code = \"STRUC\"\ndescription = \"d\"\n",
-    );
+    add_family(&dir);
     write(&dir, "app.py", "x = 1\n");
     dir
 }
@@ -131,4 +125,53 @@ pub fn findings(output: &Output) -> Vec<String> {
             Some(format!("{} {rule}", position.split(':').next()?))
         })
         .collect()
+}
+
+/// The catalog `acme` with its family `structure`, and no rule.
+pub fn add_family(dir: &Path) {
+    let root = ".botica/rules/acme";
+    write(dir, &format!("{root}/catalog.toml"), "code = \"ACME\"\n");
+    write(
+        dir,
+        &format!("{root}/structure/family.toml"),
+        "code = \"STRUC\"\ndescription = \"d\"\n",
+    );
+}
+
+/// Adds `acme/py-rule`, whose Python script is `check.py`.
+pub fn add_python_rule(dir: &Path) {
+    let root = folder("py-rule");
+    write(
+        dir,
+        &format!("{root}/rule.toml"),
+        &rule_toml(
+            "py-rule",
+            "ACMESTRUC002",
+            "",
+            &implementation("python", "\"python\"", "file = \"check.py\""),
+        ),
+    );
+    write(dir, &format!("{root}/README.md"), README);
+    write(dir, &format!("{root}/check.py"), "");
+}
+
+/// A project with `acme/no-leading-x`, whose script `file` holds `script` and runs with `runtime`.
+pub fn sdk_project(group: &str, name: &str, runtime: &str, file: &str, script: &str) -> PathBuf {
+    let dir = project_in(group, name, Some(""));
+    let dir = std::fs::canonicalize(dir).expect("the project exists");
+    add_family(&dir);
+    let rule = folder("no-leading-x");
+    write(
+        &dir,
+        &format!("{rule}/rule.toml"),
+        &format!(
+            "id = \"acme/no-leading-x\"\ncode = \"ACMESTRUC001\"\nsummary = \"s\"\nstatus = \"stable\"\n\
+             scope = \"file\"\nneeds = \"syntax\"\nrun-on = [\"cli\"]\ndefault-enabled = true\n\
+             default-severity = \"error\"\n\n[[implementations]]\nkind = \"extension\"\n\
+             runtime = \"{runtime}\"\nlanguages = [\"python\"]\nfile = \"{file}\"\n"
+        ),
+    );
+    write(&dir, &format!("{rule}/README.md"), README);
+    write(&dir, &format!("{rule}/{file}"), script);
+    dir
 }

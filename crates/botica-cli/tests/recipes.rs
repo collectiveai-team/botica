@@ -5,6 +5,14 @@ mod common;
 use common::recipes::{add_recipe, project, recipe};
 use common::refs::{failed, ok};
 
+/// The ids of the recipes that `botica recipe list` printed, in its order.
+fn ids(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|line| !line.starts_with(' '))
+        .map(|line| line.split(':').next().unwrap_or_default().to_owned())
+        .collect()
+}
+
 #[test]
 fn list_prints_the_built_in_recipes_with_what_they_extend_and_how_much_they_list() {
     let dir = project("list-built-in", None);
@@ -43,75 +51,10 @@ fn list_adds_the_recipes_of_the_project_in_the_order_of_their_ids() {
 
     let text = ok(&recipe(&dir, &["list"]));
 
-    let ids: Vec<&str> = text
-        .lines()
-        .filter(|line| !line.starts_with(' '))
-        .map(|line| line.split(':').next().unwrap_or_default())
-        .collect();
-    assert_eq!(
-        ids,
-        [
-            "agent-claude-code",
-            "agent-codex",
-            "agent-opencode",
-            "base",
-            "base-go",
-            "base-node",
-            "base-python",
-            "base-rust",
-            "ci",
-            "ci-api-compat-python",
-            "ci-api-compat-python-gitlab",
-            "ci-asyncapi-compat",
-            "ci-asyncapi-compat-gitlab",
-            "ci-automerge-private",
-            "ci-automerge-public",
-            "ci-botica-update",
-            "ci-botica-update-gitlab",
-            "ci-dependency-review",
-            "ci-dependency-review-gitlab",
-            "ci-docker",
-            "ci-docker-gitlab",
-            "ci-gitlab",
-            "ci-go",
-            "ci-go-gitlab",
-            "ci-mutants-go",
-            "ci-mutants-node",
-            "ci-mutants-rust",
-            "ci-node",
-            "ci-node-gitlab",
-            "ci-openapi-compat",
-            "ci-openapi-compat-gitlab",
-            "ci-publish",
-            "ci-publish-gitlab",
-            "ci-python",
-            "ci-python-gitlab",
-            "ci-rust",
-            "ci-rust-gitlab",
-            "database-alembic",
-            "full-go",
-            "full-go-gitlab",
-            "full-node",
-            "full-node-gitlab",
-            "full-python",
-            "full-python-gitlab",
-            "full-rust",
-            "full-rust-gitlab",
-            "iac-terraform",
-            "mine",
-            "python-strict-types",
-            "python-test-smells",
-            "repo-private",
-            "repo-private-gitlab",
-            "repo-public",
-            "repo-public-gitlab",
-            "secrets-varlock",
-            "security",
-            "testing-blockbuster",
-            "testing-hypothesis"
-        ],
-        "{text}"
-    );
+    let mut expected = ids(&ok(&recipe(&project("list-no-project", None), &["list"])));
+    expected.push("mine".to_owned());
+    expected.sort();
+    assert_eq!(ids(&text), expected);
     assert!(
         text.contains(
             "mine: Ours\n  extends: base\n  rules: 1, judgment: 2, exports: 1\n  from: project\n"

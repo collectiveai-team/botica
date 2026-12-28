@@ -6,20 +6,14 @@ files it changed and their text come out (CES-65).
 
 from __future__ import annotations
 
-import importlib.util
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
+from script_loader import load_script
 
 ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location("sync_pins", ROOT / "scripts" / "sync_pins.py")
-assert _SPEC is not None
-assert _SPEC.loader is not None
-sp = importlib.util.module_from_spec(_SPEC)
-sys.modules["sync_pins"] = sp
-_SPEC.loader.exec_module(sp)
+sp = load_script("sync_pins")
 
 PREK = '[[repos]]\nrepo = "https://github.com/astral-sh/uv-pre-commit"\nrev = "0.14.0"\n'
 OWN = """jobs:

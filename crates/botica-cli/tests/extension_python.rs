@@ -6,25 +6,8 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use common::extension::{add_rule, folder, implementation, project, rule_toml, README};
+use common::extension::{add_python_rule, add_rule, folder, project};
 use common::{stderr, stdout, write};
-
-/// Adds `acme/py-rule`, whose Python script is `check.py`.
-fn add_python_rule(dir: &Path) {
-    let root = folder("py-rule");
-    write(
-        dir,
-        &format!("{root}/rule.toml"),
-        &rule_toml(
-            "py-rule",
-            "ACMESTRUC002",
-            "",
-            &implementation("python", "\"python\"", "file = \"check.py\""),
-        ),
-    );
-    write(dir, &format!("{root}/README.md"), README);
-    write(dir, &format!("{root}/check.py"), "");
-}
 
 fn python_project(name: &str, config: &str) -> PathBuf {
     let dir = project(name, config);

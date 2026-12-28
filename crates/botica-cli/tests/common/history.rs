@@ -187,6 +187,37 @@ pub fn report(dir: &Path, args: &[&str]) -> std::process::Output {
     command.output().expect("run botica")
 }
 
+/// The report of `dir` with the CI runs that were downloaded into `dir/downloads`.
+pub fn joined(dir: &Path) -> String {
+    let downloads = dir.join("downloads");
+    super::stdout(&report(
+        dir,
+        &["--from", downloads.to_str().expect("UTF-8")],
+    ))
+}
+
+/// The run 1, of a hook in mode `staged`, that checked `no-utils` `ago` seconds ago.
+pub fn hook_run(ago: u64) -> RunSpec {
+    RunSpec::new(1, "hook", "staged")
+        .ago(ago)
+        .rule("no-utils", 0, Some(HASH))
+}
+
+/// The run `id`, of CI in mode `diff`, that checked `no-utils` `ago` seconds ago.
+pub fn ci_run(id: u64, ago: u64) -> RunSpec {
+    RunSpec::new(id, "ci", "diff")
+        .ago(ago)
+        .rule("no-utils", 0, Some(HASH))
+}
+
+/// The report of `dir` after `hook`, which found one `no-utils`, and the downloaded `ci`, which
+/// found nothing.
+pub fn joined_pair(dir: &Path, hook: RunSpec, ci: RunSpec) -> String {
+    write_local(dir, &[hook], &[finding(1, "no-utils", 1)]);
+    write_downloaded(&dir.join("downloads"), "100", true, &[ci], &[]);
+    joined(dir)
+}
+
 pub fn help(dir: &Path) -> std::process::Output {
     command(dir, &["history", "report", "--help"])
 }
