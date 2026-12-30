@@ -101,6 +101,20 @@ pub fn load(args: &ProjectArgs) -> Result<Project> {
     })
 }
 
+/// Where the working directory sits inside `root`, when it is not `root` itself.
+pub fn working_prefix(root: &Path) -> Option<String> {
+    let root = std::fs::canonicalize(root).ok()?;
+    let cwd = std::fs::canonicalize(std::env::current_dir().ok()?).ok()?;
+    let inside = cwd.strip_prefix(&root).ok()?;
+    (!inside.as_os_str().is_empty()).then(|| {
+        inside
+            .components()
+            .map(|part| part.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("/")
+    })
+}
+
 impl Project {
     pub fn is_active(&self, slug: &str) -> bool {
         self.resolution
@@ -160,16 +174,7 @@ impl Project {
 
     /// Where the working directory sits inside the project root, when it is not the root itself.
     pub fn working_prefix(&self) -> Option<String> {
-        let root = std::fs::canonicalize(&self.loaded.root).ok()?;
-        let cwd = std::fs::canonicalize(std::env::current_dir().ok()?).ok()?;
-        let inside = cwd.strip_prefix(&root).ok()?;
-        (!inside.as_os_str().is_empty()).then(|| {
-            inside
-                .components()
-                .map(|part| part.as_os_str().to_string_lossy())
-                .collect::<Vec<_>>()
-                .join("/")
-        })
+        working_prefix(&self.loaded.root)
     }
 
     /// Everything that can change which diagnostics a file gets, for the result cache.

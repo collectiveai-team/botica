@@ -67,7 +67,8 @@ fn config_in(dir: &Path) -> Result<Option<Found>, ConfigError> {
     }
 }
 
-fn git_root(start: &Path) -> Option<&Path> {
+/// The root of the git repository that holds `start`: the first directory up with a `.git`.
+pub fn git_root(start: &Path) -> Option<&Path> {
     start.ancestors().find(|dir| dir.join(".git").exists())
 }
 
