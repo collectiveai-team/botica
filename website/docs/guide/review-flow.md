@@ -41,7 +41,7 @@ The runner gives the model no tools. Each role gets a separate request; refute
 runs last. CI runs one selected role per matrix job. No head code is built,
 installed or executed by the jobs that receive the credential.
 
-A request carries at most 96 KiB of diff, generated files included. The branch and
+A request carries at most 256 KiB of diff, generated files included. The branch and
 integration comparisons share that limit, and a diff with the same hunks in both is
 sent once. A larger change stops the run before the request.
 
