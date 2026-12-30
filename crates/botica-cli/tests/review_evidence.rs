@@ -280,13 +280,68 @@ fn refutation_quotes_are_checked_against_the_pinned_source_before_dismissing_a_p
         ".tmp/context.json",
     ];
     let output = common::command(&dir, &args);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(common::stderr(&output).contains("refutation quote"));
+    assert_eq!(output.status.code(), Some(1), "{}", common::stderr(&output));
+    let validated: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(validated["verdict"], "FAIL");
+    assert_eq!(validated["findings"][0]["id"], "spec-1");
+    assert_eq!(validated["refutations"], json!({}));
+    let rejected = &validated["rejected_refutations"][0];
+    assert_eq!(rejected["id"], "spec-1");
+    assert_eq!(rejected["refutation"], "unreachable");
+    assert!(rejected["reason"]
+        .as_str()
+        .unwrap()
+        .contains("refutation quote"));
     let mut report = evidence_report(&dir, "refute");
     report["findings"][0]["refutation_references"][0]["quote"] = json!("pub fn answer()");
     common::write(&dir, ".tmp/results/refute.json", &report.to_string());
     let output = common::command(&dir, &args);
     assert_eq!(output.status.code(), Some(1), "{}", common::stderr(&output));
+    let validated: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(validated["refutations"]["spec-1"], "unreachable");
+    assert_eq!(validated["rejected_refutations"], json!([]));
+}
+
+#[test]
+fn a_rejected_quote_restores_its_duplicate_and_keeps_the_other_refutations() {
+    let (dir, plan) = fixture("rejected-duplicate");
+    let finding = |id: &str| {
+        json!({"id":id,"severity":"P1","path":"src/answer.rs","line":1,
+        "title":"Wrong public answer","evidence":"The function returns 42","reproduced":"not-tried",
+        "how_to_verify":["Inspect answer"],"fix":"Return the intended value"})
+    };
+    let findings = json!([finding("spec-1"), finding("spec-2"), finding("spec-3")]);
+    let mut spec = evidence_report(&dir, "spec");
+    spec["findings"] = findings.clone();
+    common::write(&dir, ".tmp/results/spec.json", &spec.to_string());
+    let mut refute = evidence_report(&dir, "refute");
+    refute["findings"] = findings;
+    for (index, path, quote) in [
+        (1, "src/answer.rs", "pub fn answer()"),
+        (2, "src/absent.rs", "pub fn answer()"),
+    ] {
+        let item = &mut refute["findings"][index];
+        item["refutation"] = json!("duplicate");
+        item["duplicate_of"] = json!("spec-1");
+        item["refutation_evidence"] = json!("Same reported behavior");
+        item["refutation_references"] = json!([{"path":path,"revision":plan["inputs"]["head"],
+            "line":1,"quote":quote}]);
+    }
+    common::write(&dir, ".tmp/results/refute.json", &refute.to_string());
+
+    let output = lint_reviewed(&dir);
+
+    assert_eq!(output.status.code(), Some(1), "{}", common::stderr(&output));
+    let validated: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let surviving: Vec<_> = validated["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|finding| finding["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(surviving, ["spec-1", "spec-3"]);
+    assert_eq!(validated["refutations"], json!({"spec-2":"duplicate"}));
+    assert_eq!(validated["rejected_refutations"][0]["id"], "spec-3");
 }
 
 fn evidence_report(dir: &Path, role: &str) -> Value {

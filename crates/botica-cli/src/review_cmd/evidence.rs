@@ -8,6 +8,7 @@ use std::time::SystemTime;
 use anyhow::{ensure, Context, Result};
 use botica_core::fingerprint::{FingerprintKey, KEY_VARIABLE};
 use botica_core::history::{self, FindingLine, RuleEntry, RunLine};
+use botica_core::review::results;
 use clap::Args;
 use serde_json::{json, Value};
 
@@ -58,44 +59,81 @@ pub(super) fn collect(
         ensure!(report["role"] == *role, "role filename and report disagree");
         reports.push(report);
     }
-    let validated = botica_core::review::results::validate(plan, &reports)?;
-    verify_references(assessment, &reports)?;
+    let validated = results::validate(plan, &reports)?;
+    let rejected = reject_unverified_refutations(assessment, &mut reports);
+    let mut validated = if rejected.is_empty() {
+        validated
+    } else {
+        results::validate(plan, &reports)?
+    };
+    validated["rejected_refutations"] = json!(rejected);
     Ok(validated)
 }
 
-fn verify_references(assessment: &tier::Assessment, reports: &[Value]) -> Result<()> {
-    for report in reports.iter().filter(|report| report["role"] == "refute") {
-        for finding in report["findings"].as_array().into_iter().flatten() {
-            for reference in finding["refutation_references"]
-                .as_array()
-                .into_iter()
-                .flatten()
-            {
-                let revision = reference["revision"]
-                    .as_str()
-                    .context("missing reference revision")?;
-                let path = reference["path"]
-                    .as_str()
-                    .context("missing reference path")?;
-                let line = reference["line"]
-                    .as_u64()
-                    .context("missing reference line")?;
-                let quote = reference["quote"].as_str().context("missing code quote")?;
-                let bytes = assessment
-                    .git
-                    .read_limited(&["show", &format!("{revision}:{path}")], 512 * 1024)?;
-                let text = std::str::from_utf8(&bytes).context("reference is not UTF-8")?;
-                ensure!(
-                    line > 0
-                        && !quote.contains(['\r', '\n'])
-                        && text
-                            .lines()
-                            .nth(line as usize - 1)
-                            .is_some_and(|text| text.contains(quote)),
-                    "refutation quote does not match pinned source"
-                );
+/// Removes each refutation whose quotes do not match the pinned source, so its finding stands as
+/// if refute had not judged it. Expects reports whose reference paths and revisions are validated.
+fn reject_unverified_refutations(
+    assessment: &tier::Assessment,
+    reports: &mut [Value],
+) -> Vec<Value> {
+    let mut rejected = Vec::new();
+    for finding in reports
+        .iter_mut()
+        .filter(|report| report["role"] == "refute")
+        .filter_map(|report| report["findings"].as_array_mut())
+        .flatten()
+    {
+        let Err(error) = verify_references(assessment, finding) else {
+            continue;
+        };
+        rejected.push(
+            json!({"id": finding["id"], "refutation": finding["refutation"],
+            "reason": format!("{error:#}")}),
+        );
+        if let Some(fields) = finding.as_object_mut() {
+            for field in [
+                "refutation",
+                "refutation_evidence",
+                "refutation_references",
+                "duplicate_of",
+            ] {
+                fields.remove(field);
             }
         }
+    }
+    rejected
+}
+
+fn verify_references(assessment: &tier::Assessment, finding: &Value) -> Result<()> {
+    for reference in finding["refutation_references"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let revision = reference["revision"]
+            .as_str()
+            .context("missing reference revision")?;
+        let path = reference["path"]
+            .as_str()
+            .context("missing reference path")?;
+        let line = reference["line"]
+            .as_u64()
+            .context("missing reference line")?;
+        let quote = reference["quote"].as_str().context("missing code quote")?;
+        let bytes = assessment
+            .git
+            .read_limited(&["show", &format!("{revision}:{path}")], 512 * 1024)
+            .with_context(|| format!("cannot read refutation source {path}"))?;
+        let text = std::str::from_utf8(&bytes).context("reference is not UTF-8")?;
+        ensure!(
+            line > 0
+                && !quote.contains(['\r', '\n'])
+                && text
+                    .lines()
+                    .nth(line as usize - 1)
+                    .is_some_and(|text| text.contains(quote)),
+            "refutation quote does not match pinned source at {path}:{line}"
+        );
     }
     Ok(())
 }

@@ -53,6 +53,8 @@ Verdicts are recomputed from evidence. Refute may add a disposition but may not
 rewrite the original finding. Completed role results survive a later failure.
 Only validated duplicates can be omitted from the gate. Source-quote observations
 such as `pre-existing` or `unreachable` do not prove a dismissal by themselves.
+A refutation whose quote does not match the pinned source is dropped: its finding
+stays in the gate, and `rejected_refutations` lists its `id` and the reason.
 
 ## Classify in shadow mode
 
