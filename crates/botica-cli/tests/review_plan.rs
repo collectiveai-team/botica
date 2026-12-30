@@ -298,3 +298,24 @@ fn text_plan_explains_selection_and_static_coverage_without_authorizing_merge() 
         assert!(text.contains(expected), "{expected}: {text}");
     }
 }
+
+#[test]
+fn text_plan_prints_why_the_risk_classification_is_incomplete() {
+    let dir = repository("text-plan-conflict", ROLE);
+    trust(&dir, "docs/start.md", "Destination\n");
+    let output = common::command(
+        &dir,
+        &[
+            "review",
+            "plan",
+            "--diff",
+            "refs/heads/main",
+            "--integration-method",
+            "merge",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(2));
+    let text = common::stdout(&output);
+    assert!(text.contains("integration risk reason:"), "{text}");
+    assert!(text.contains("merge-conflict"), "{text}");
+}

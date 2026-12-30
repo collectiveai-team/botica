@@ -130,6 +130,15 @@ fn print_text(report: &Value) {
             .as_str()
             .unwrap_or("unavailable")
     );
+    for name in ["branch", "integration"] {
+        for reason in report["risk"][name]["reasons"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            println!("{name} risk reason: {reason}");
+        }
+    }
     println!("inputs: {}", report["inputs"]);
     for role in report["roles"].as_array().into_iter().flatten() {
         let selection = match role["selection"]["selected"].as_bool() {
