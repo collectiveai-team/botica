@@ -93,7 +93,7 @@ fn prompt(
         .map(String::from_utf8)
         .transpose()?
         .unwrap_or_default();
-    let diff = super::change_context::collect(assessment, plan, 96 * 1024)?;
+    let diff = super::change_context::collect(assessment, plan, 256 * 1024)?;
     Ok(json!({
         "instructions":policy,"shared_instructions":shared,"plan":plan,"role":role,
         "untrusted_change":{"base":assessment.git.base,"head":assessment.git.head,"diff":diff},
