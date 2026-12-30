@@ -3,6 +3,8 @@
 
 mod common;
 
+use std::path::PathBuf;
+
 use common::{botica, project_in, stdout, write};
 
 const SELECTED: &str = "select = [\"review-coverage-current\"]\npreview = true\n\n\
@@ -144,4 +146,83 @@ fn a_missing_role_is_reported_at_its_path() {
         "{text}"
     );
     assert!(text.contains("missing trusted role"), "{text}");
+}
+
+/// A repository whose configuration sits in `packages/app`, with a block at its root that `ci`
+/// makes current. The files of the same names in the subfolder would give another result.
+fn configured_below_the_git_root(name: &str, ci: &str) -> PathBuf {
+    let dir = project_in("review-coverage-current", name, None);
+    write(&dir, "packages/app/botica.toml", SELECTED);
+    write(&dir, "packages/app/src/app.py", "x = 1\n");
+    write(&dir, ".github/workflows/ci.yml", CI);
+    write(
+        &dir,
+        ".github/review/tests/REVIEW.md",
+        &format!("{ROLE}{}", block(ci)),
+    );
+    dir
+}
+
+#[test]
+fn a_configuration_below_the_git_root_reads_the_roles_and_the_sources_of_the_git_root() {
+    let dir = configured_below_the_git_root("below-current", CI);
+    write(
+        &dir,
+        "packages/app/.github/review/tests/REVIEW.md",
+        &format!("{ROLE}{}", block("jobs: {}\n")),
+    );
+
+    let output = botica(&dir.join("packages/app"), &[]);
+    assert!(output.status.success(), "{}", stdout(&output));
+}
+
+#[test]
+fn a_configuration_given_by_its_path_reads_the_git_root() {
+    let dir = configured_below_the_git_root("below-config", "jobs: {}\n");
+    for (from, config, shown) in [
+        (".", "packages/app/botica.toml", ".github"),
+        ("packages/app", "botica.toml", "../../.github"),
+    ] {
+        let text = stdout(&botica(&dir.join(from), &["--config", config]));
+        assert!(
+            text.lines().any(|line| line.starts_with(&format!(
+                "{shown}/review/tests/REVIEW.md:9:1: error [review-coverage-current]"
+            ))),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_path_in_extend_ignores_silences_a_role_above_the_configuration() {
+    let dir = configured_below_the_git_root("below-ignored", "jobs: {}\n");
+    let config = format!(
+        "{SELECTED}\n[rules.review-coverage-current]\n\
+         extend-ignores = [\"**/.github/review/tests/REVIEW.md\"]\n"
+    );
+    write(&dir, "packages/app/botica.toml", &config);
+
+    for from in ["packages/app", "packages/app/src"] {
+        let output = botica(&dir.join(from), &[]);
+        assert!(output.status.success(), "{}", stdout(&output));
+    }
+}
+
+#[test]
+fn a_stale_block_of_the_git_root_is_shown_from_the_working_directory() {
+    let dir = configured_below_the_git_root("below-stale", "jobs: {}\n");
+    for (from, shown) in [
+        ("packages/app", "../../.github"),
+        ("packages/app/src", "../../../.github"),
+    ] {
+        let output = botica(&dir.join(from), &[]);
+        let text = stdout(&output);
+        assert!(!output.status.success(), "{text}");
+        assert!(
+            text.lines().any(|line| line.starts_with(&format!(
+                "{shown}/review/tests/REVIEW.md:9:1: error [review-coverage-current]"
+            ))),
+            "{text}"
+        );
+    }
 }

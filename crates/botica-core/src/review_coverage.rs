@@ -10,11 +10,12 @@ use crate::review::roles::{Covered, RoleDefinition};
 
 pub const REVIEW_COVERAGE_CURRENT: &str = "review-coverage-current";
 
-/// Reads a source file from the root of the project: its bytes, or `None` when it is missing.
+/// Reads a source file from the root of the git repository: its bytes, or `None` when it is
+/// missing.
 pub type Read<'a> = &'a dyn Fn(&str) -> Result<Option<Vec<u8>>>;
 
-/// A `REVIEW.md` of a role, from the root of the project, and its text. The role is the name of
-/// its folder.
+/// A `REVIEW.md` of a role, from the root of the git repository, and its text. The role is the
+/// name of its folder.
 pub struct Role<'a> {
     pub path: &'a str,
     pub text: &'a str,

@@ -21,7 +21,7 @@ covered:
 
 The roles are the ones that `roles` in `[review]` of the configuration lists, the seven roles
 when it lists none. Their folder is `dir` in `[review]`, else `.gitlab/review` when only it exists,
-else `.github/review`. When both exist, botica reports it at the root of the project, as `botica
+else `.github/review`. When both exist, botica reports it at the root of the repository, as `botica
 review check` refuses them, and reads no role. A role of that list with no `REVIEW.md` is reported
 at its path. A line binds the blake3 digest of the whole source file, so any edit of `prek.toml` or of a
 workflow makes the blocks that cover it stale. botica also accepts a source checked out with CRLF
@@ -34,13 +34,14 @@ and `botica review check` still checks the rule lines.
 
 botica also reports, at the file, what `botica review check` reports as unverified coverage: a role
 with no `covered`, a source file that is missing, does not parse, or has a symbolic link in its
-path (botica reads no file outside the project), a hook or a
+path (botica reads no file outside the repository), a hook or a
 job that its file no longer has, a duplicate declaration, and markers that are missing, duplicate
 or out of order.
 
-botica reads the roles and the sources from the root of the project, the folder of the
-configuration. `botica review check` reads them from the root of the git repository; in a project
-whose configuration sits below that root, the two read different files.
+botica reads the roles and the sources from the root of the git repository, as `botica review
+check` does, also when the configuration sits in a subfolder. Without a git repository it reads them
+from the folder of the configuration. `--diff` and `--staged` leave out a finding outside the
+working directory, so run them from the root of the repository.
 
 ## Why
 
@@ -53,5 +54,6 @@ the commit that changes the file.
 
 The finding is about the coverage of the review roles, so only the configuration silences it:
 `ignore = ["review-coverage-current"]`, or the path in `extend-ignores` of
-`[rules.review-coverage-current]`. To fix it, replace the lines of the block with the ones the
+`[rules.review-coverage-current]`. When the configuration sits below the root of the repository,
+start that path with `**/`, as in `**/.github/review/tests/REVIEW.md`. To fix it, replace the lines of the block with the ones the
 message shows.

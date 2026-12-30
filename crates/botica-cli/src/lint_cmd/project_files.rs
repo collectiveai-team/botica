@@ -55,7 +55,7 @@ pub fn findings(
     found.extend(recipe_conflict::findings(resolution, recipes, root, prefix));
     found.extend(agents_refs::findings(resolution, root, prefix));
     found.extend(botica_version::findings(resolution, recipes, root, prefix));
-    found.extend(review_coverage::findings(resolution, review, root, prefix));
+    found.extend(review_coverage::findings(resolution, review, root));
     Findings {
         found,
         silenced: weakened.silenced,

@@ -15,7 +15,7 @@ mod validate;
 mod validate_review;
 
 pub use command_line::CommandLine;
-pub use discover::{discover, load_file, Loaded};
+pub use discover::{discover, git_root, load_file, Loaded};
 pub use entry::{Entry, IgnoreOrigin, IgnorePattern, Reason};
 pub use glob_overlap::expand_braces;
 pub use inline::inline_setting;
