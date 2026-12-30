@@ -68,8 +68,10 @@ acceptance criteria as JSON data. `review context --repository <owner/repository
 A link without its issue body cannot pass spec review. It also reads the
 `## Acceptance criteria` section of the description, with the heading in any
 letter case, up to the next `## ` heading; HTML comments and empty list items do
-not count. Without an issue body or criteria, the spec role is `INCONCLUSIVE`
-and `review-gate` fails as incomplete.
+not count. A pull request that Dependabot opened and that states no criteria gets
+fixed ones: it changes only manifests, lock files and version pins, and only the
+dependencies and versions it announces. Without an issue body or criteria, the
+spec role is `INCONCLUSIVE` and `review-gate` fails as incomplete.
 
 Classification verifies local role results against the latest successful associated
 GitHub role artifact. Offline results remain unverified for automation.

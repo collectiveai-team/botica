@@ -29,12 +29,28 @@ pub(crate) fn context(args: &ContextArgs) -> Result<Value> {
     );
     matches(&pull(&args.repository, args.pr)?, &args.base, &args.head)?;
     let description = original["body"].as_str().unwrap_or("");
-    let acceptance = acceptance_criteria(description);
+    let acceptance = match acceptance_criteria(description) {
+        Some(criteria) => vec![criteria],
+        None if opened_by_dependabot(&original) => DEPENDABOT_CRITERIA.map(str::to_owned).to_vec(),
+        None => Vec::new(),
+    };
     Ok(
         json!({"title":original["title"],"description":original["body"],"issues":linked["nodes"],
-        "acceptance_criteria":acceptance.into_iter().collect::<Vec<_>>(),
+        "acceptance_criteria":acceptance,
         "repository":args.repository,"pr":args.pr,"base":args.base,"head":args.head,"source":"github"}),
     )
+}
+
+/// What an update of Dependabot has to meet. Its pull requests link no issue and state no criteria.
+const DEPENDABOT_CRITERIA: [&str; 3] = [
+    "The diff changes only dependency manifests, lock files and version pins.",
+    "Each dependency that changes is one that the title or the description names, or a transitive dependency in a lock file.",
+    "The new version of each named dependency is the one that the title or the description announces.",
+];
+
+/// GitHub reserves the `[bot]` suffix for apps, so no user account can take this login.
+fn opened_by_dependabot(pull: &Value) -> bool {
+    pull["user"]["login"] == "dependabot[bot]" && pull["user"]["type"] == "Bot"
 }
 
 /// The body of the `## Acceptance criteria` section of a description, up to the next `## `

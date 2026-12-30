@@ -169,3 +169,62 @@ fn the_unfilled_template_section_is_not_acceptance_criteria() {
         &report
     ));
 }
+
+fn context_of_author(name: &str, login: &str, kind: &str, body: &str) -> Value {
+    let dir = fixture(name, false);
+    common::write(
+        &dir,
+        ".tmp/pull.json",
+        &json!({"state":"open","draft":false,"user":{"login":login,"type":kind},
+        "base":{"sha":"b".repeat(40)},"head":{"sha":"a".repeat(40)},
+        "title":"Bump globset from 0.4.20 to 0.4.22","body":body})
+        .to_string(),
+    );
+    common::write(
+        &dir,
+        ".tmp/issues.json",
+        &json!({"data":{"repository":{"pullRequest":{"closingIssuesReferences":{
+        "nodes":[],"pageInfo":{"hasNextPage":false}}}}}})
+        .to_string(),
+    );
+    let output = context(&dir);
+    assert!(output.status.success(), "{}", common::stderr(&output));
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn a_dependabot_update_without_criteria_gets_the_criteria_of_an_update() {
+    let report = context_of_author("dependabot", "dependabot[bot]", "Bot", "Bumps globset.");
+    let criteria = report["acceptance_criteria"].as_array().unwrap();
+    assert!(criteria
+        .iter()
+        .any(|text| text.as_str().unwrap().contains("lock files")));
+    assert!(botica_core::review::classifier::has_acceptance_context(
+        &report
+    ));
+}
+
+#[test]
+fn criteria_in_the_description_replace_those_of_a_dependabot_update() {
+    let report = context_of_author(
+        "dependabot-explicit",
+        "dependabot[bot]",
+        "Bot",
+        "Bumps globset.\n\n## Acceptance criteria\n- The matcher keeps its API",
+    );
+    assert_eq!(
+        report["acceptance_criteria"],
+        json!(["- The matcher keeps its API"])
+    );
+}
+
+#[test]
+fn another_author_gets_no_criteria_of_a_dependabot_update() {
+    for (name, login, kind) in [
+        ("author-user", "dependabot", "User"),
+        ("author-bot", "other[bot]", "Bot"),
+    ] {
+        let report = context_of_author(name, login, kind, "Bumps globset.");
+        assert_eq!(report["acceptance_criteria"], json!([]), "{login}");
+    }
+}
